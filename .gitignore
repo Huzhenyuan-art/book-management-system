@@ -1,0 +1,126 @@
+# ================================
+# 环境变量文件 (敏感信息)
+# ================================
+.env
+.env.local
+.env.*.local
+
+# ================================
+# Java / Maven
+# ================================
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+target/
+build/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Maven
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ================================
+# Node.js / npm
+# ================================
+node_modules/
+dist/
+.npm
+.eslintcache
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage
+*.lcov
+.nyc_output
+
+# Dependency directories
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# ================================
+# IDE
+# ================================
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ================================
+# OS
+# ================================
+.DS_Store
+Thumbs.db
+
+# ================================
+# Database
+# ================================
+*.sql
+!**/src/**/sql/*.sql
+*.db
+*.sqlite
+*.sqlite3
+
+# ================================
+# Docker
+# ================================
+docker-compose.override.yml
+docker-compose.dev.yml
+
+# ================================
+# Testing
+# ================================
+coverage/
+.nyc_output/
+test-results/
+test-output*.txt
+
+# ================================
+# Temporary files
+# ================================
+tmp/
+temp/
+*.tmp
+*.bak

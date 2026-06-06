@@ -1,0 +1,52 @@
+server:
+  port: ${SERVER_PORT:13471}
+
+spring:
+  application:
+    name: ${APP_NAME:book-management}
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/book_management?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${DB_MAX_POOL_SIZE:20}
+      minimum-idle: ${DB_MIN_IDLE:5}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT:30000}
+      idle-timeout: ${DB_IDLE_TIMEOUT:600000}
+      max-lifetime: ${DB_MAX_LIFETIME:1800000}
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: ${TZ:Asia/Shanghai}
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: ${MYBATIS_LOGGING:org.apache.ibatis.logging.stdout.StdOutImpl}
+
+jwt:
+  secret: ${JWT_SECRET:book_secret_key_2026_antigravity}
+  expiration: ${JWT_EXPIRATION:604800}
+  header: ${JWT_HEADER:Authorization}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${ACTUATOR_ENDPOINTS:health,info,metrics}
+  endpoint:
+    health:
+      show-details: ${ACTUATOR_HEALTH_DETAILS:when-authorized}
+
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:info}
+    com.book.management: ${LOG_LEVEL_APP:debug}
+    org.springframework.security: ${LOG_LEVEL_SECURITY:info}
+    org.springframework.web: ${LOG_LEVEL_WEB:info}

@@ -1,0 +1,83 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: book-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_NAME:-book_management}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./backend/src/main/resources/sql:/docker-entrypoint-initdb.d
+      - db_data:/var/lib/mysql
+    ports:
+      - "${DB_PORT:-3471}:3306"
+    networks:
+      - book-network
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --default-time-zone='+08:00' --innodb-buffer-pool-size=64M --max-connections=100
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root --password=$${MYSQL_ROOT_PASSWORD} || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        MAVEN_OPTS: ${MAVEN_OPTS:-}
+    container_name: book-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-13471}:13471"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${DB_NAME:-book_management}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      JWT_SECRET: ${JWT_SECRET:-book_secret_key_2026_antigravity}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-604800}
+      TZ: ${TZ:-Asia/Shanghai}
+      JAVA_OPTS: ${JAVA_OPTS:--Duser.timezone=Asia/Shanghai -Xmx512m -Xms256m}
+    networks:
+      - book-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:13471/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NODE_ENV: ${NODE_ENV:-production}
+    container_name: book-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-33471}:80"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    networks:
+      - book-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  book-network:
+    driver: bridge
+
+volumes:
+  db_data:
